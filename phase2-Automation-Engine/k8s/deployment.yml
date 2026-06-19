@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autodevops-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: autodevops
+  template:
+    metadata:
+      labels:
+        app: autodevops
+    spec:
+      containers:
+      - name: autodevops-container
+        image: railway:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 5000

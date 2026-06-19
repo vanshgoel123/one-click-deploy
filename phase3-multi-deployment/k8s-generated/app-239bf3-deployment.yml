@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-239bf3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-239bf3
+  template:
+    metadata:
+      labels:
+        app: app-239bf3
+    spec:
+      containers:
+      - name: app-239bf3
+        image: railway:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000

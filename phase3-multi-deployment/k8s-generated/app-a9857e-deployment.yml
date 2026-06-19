@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-a9857e
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-a9857e
+  template:
+    metadata:
+      labels:
+        app: app-a9857e
+    spec:
+      containers:
+      - name: app-a9857e
+        image: railway:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000

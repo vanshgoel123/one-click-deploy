@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-a9857e-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: app-a9857e.127.0.0.1.nip.io
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: app-a9857e-service
+            port:
+              number: 80

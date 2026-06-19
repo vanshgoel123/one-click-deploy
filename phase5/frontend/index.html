@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>AutoDevOps Control</title>
+	<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+	<div class="bg-grid"></div>
+	<main class="shell shell-home">
+		<section class="hero">
+			<p class="kicker">Build. Ship. Repeat.</p>
+			<h1>AutoDevOps Control</h1>
+			<p class="subcopy">Deploy any Dockerized GitHub repository to EC2 in one flow.</p>
+		</section>
+
+		<section class="panel deploy-card">
+			<label for="repo">Repository URL</label>
+			<div class="input-row">
+				<input id="repo" type="url" placeholder="https://github.com/user/repo" autocomplete="off">
+				<button onclick="deploy()">Deploy App</button>
+			</div>
+			<p id="status" class="status-pill">Waiting for deployment request</p>
+			<div id="result" class="result"></div>
+			<div class="actions">
+				<a class="button-link" href="/dashboard">Open Dashboard</a>
+			</div>
+		</section>
+	</main>
+
+	<script src="/static/script.js"></script>
+</body>
+</html>

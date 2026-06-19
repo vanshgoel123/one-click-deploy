@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-125c06-service
+spec:
+  type: ClusterIP
+  selector:
+    app: app-125c06
+  ports:
+    - port: 80
+      targetPort: 5000

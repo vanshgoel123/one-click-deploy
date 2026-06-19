@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-125c06
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-125c06
+  template:
+    metadata:
+      labels:
+        app: app-125c06
+    spec:
+      containers:
+      - name: app-125c06
+        image: railway:latest
+        ports:
+        - containerPort: 5000

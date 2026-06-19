@@ -1,0 +1,324 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;600;700;800&display=swap");
+
+:root {
+    --bg-1: #0e1a2b;
+    --bg-2: #12283c;
+    --bg-3: #1f3a56;
+    --ink: #f3f7fb;
+    --muted: #c2d0de;
+    --line: rgba(255, 255, 255, 0.14);
+    --card: rgba(6, 20, 34, 0.72);
+    --accent: #ff7a18;
+    --accent-2: #ffd166;
+    --danger: #ff4d6d;
+    --ok: #60d394;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+}
+
+body {
+    font-family: "Manrope", sans-serif;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 10% 10%, rgba(255, 122, 24, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 0%, rgba(255, 209, 102, 0.18), transparent 32%),
+        linear-gradient(150deg, var(--bg-1), var(--bg-2) 40%, var(--bg-3));
+    padding: 44px 20px;
+    overflow-x: hidden;
+}
+
+.bg-grid {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+    z-index: -1;
+}
+
+.shell {
+    width: min(1100px, 100%);
+    margin: 0 auto;
+    animation: rise 500ms ease-out both;
+}
+
+.shell-home {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+}
+
+.hero,
+.panel {
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+}
+
+.hero {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.kicker {
+    margin: 0;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+h1 {
+    margin: 10px 0 12px;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: clamp(2.1rem, 7vw, 3.9rem);
+    line-height: 0.95;
+    letter-spacing: 0.03em;
+}
+
+.subcopy {
+    margin: 0;
+    max-width: 42ch;
+    color: var(--muted);
+}
+
+.deploy-card {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+label {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+input {
+    flex: 1;
+    padding: 14px 15px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(8, 27, 45, 0.85);
+    color: var(--ink);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+input:focus {
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.15);
+}
+
+input::placeholder {
+    color: #9fb2c5;
+}
+
+button,
+.button-link {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(90deg, var(--accent), #ff9b4d);
+    color: #12283c;
+    transition: transform 180ms ease, filter 180ms ease;
+}
+
+button:hover,
+.button-link:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.07);
+}
+
+.button-link.ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink);
+}
+
+.status-pill {
+    margin: 4px 0;
+    border: 1px solid rgba(255, 209, 102, 0.4);
+    border-radius: 999px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    color: #ffe4b8;
+    background: rgba(255, 122, 24, 0.16);
+    width: fit-content;
+}
+
+.result {
+    min-height: 38px;
+}
+
+.result a,
+.app-link {
+    color: #9ae6ff;
+    word-break: break-all;
+}
+
+.actions {
+    margin-top: auto;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.shell-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.dashboard-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-end;
+}
+
+.apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+}
+
+.app-card {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: pop 340ms ease-out both;
+}
+
+.app-card.empty {
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    color: var(--muted);
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.repo {
+    margin: 0;
+    font-weight: 700;
+}
+
+.status-tag {
+    background: rgba(96, 211, 148, 0.17);
+    color: #8df0ba;
+    border: 1px solid rgba(96, 211, 148, 0.42);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.77rem;
+    font-weight: 800;
+}
+
+.danger {
+    margin-top: auto;
+    background: linear-gradient(90deg, var(--danger), #ff7b94);
+    color: #280a11;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 920px) {
+    .shell-home {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        min-height: 220px;
+    }
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 22px 14px;
+    }
+
+    .input-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .dashboard-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    button,
+    .button-link {
+        width: 100%;
+    }
+
+    .actions {
+        width: 100%;
+    }
+}
