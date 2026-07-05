@@ -16,6 +16,7 @@ async function deploy() {
     }
 
     let repo = document.getElementById("repo").value.trim();
+    let apiToken = document.getElementById("api_token").value.trim();
     let awsKey = document.getElementById("aws_key").value.trim();
     let awsSecret = document.getElementById("aws_secret").value.trim();
     let backend_port = document.getElementById("backend_port").value.trim();
@@ -37,16 +38,20 @@ async function deploy() {
         return;
     }
 
+    if (backend_port) {
+        const port = Number(backend_port);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+            status.innerText = "Backend port must be between 1 and 65535";
+            result.innerHTML = "";
+            return;
+        }
+    }
+
     if (!awsKey || !awsSecret) {
         status.innerText = "AWS credentials are required";
         result.innerHTML = "";
         return;
     }
-
-    try {
-        localStorage.setItem("aws_key", awsKey);
-        localStorage.setItem("aws_secret", awsSecret);
-    } catch (e) {}
 
     if (!backend_df && !frontend_df) {
         status.innerText = "Please provide at least one Dockerfile";
@@ -72,9 +77,14 @@ async function deploy() {
     result.innerHTML = "";
     result.className = "result loading";
 
+    const headers = { "Content-Type": "application/json" };
+    if (apiToken) {
+        headers["x-api-token"] = apiToken;
+    }
+
     let res = await fetch("/deploy", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
             repo_url: repo,
             aws_key: awsKey,
@@ -180,6 +190,7 @@ async function check(id) {
 
 function fillExample() {
     const repo = document.getElementById("repo");
+    const apiToken = document.getElementById("api_token");
     const awsKey = document.getElementById("aws_key");
     const awsSecret = document.getElementById("aws_secret");
     const backendPort = document.getElementById("backend_port");
@@ -188,8 +199,9 @@ function fillExample() {
     const frontendDf = document.getElementById("frontend_dockerfile");
 
     repo.value = repo.value || "https://github.com/user/repo";
-    awsKey.value = awsKey.value || "YOUR_AWS_ACCESS_KEY";
-    awsSecret.value = awsSecret.value || "YOUR_AWS_SECRET_KEY";
+    apiToken.value = apiToken.value || "";
+    awsKey.value = awsKey.value || "";
+    awsSecret.value = awsSecret.value || "";
     backendPort.value = backendPort.value || "8000";
     frontendPort.value = "80";
     backendDf.value = backendDf.value || `FROM python:3.11-slim\nWORKDIR /app\nCOPY . /app\nRUN pip install -r requirements.txt\nEXPOSE 8000\nCMD [\"uvicorn\", \"main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]`;

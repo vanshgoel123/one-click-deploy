@@ -24,52 +24,141 @@
             </div>
         </header>
 
+        <section class="panel deploy-card">
+            <div class="panel-header">
+                <div>
+                    <p class="eyebrow">Session Inputs</p>
+                    <h2>Delete Operation Credentials</h2>
+                </div>
+            </div>
+            <div class="credential-grid">
+                <div class="field-group">
+                    <label for="api_token">Control Plane API Token (optional)</label>
+                    <input id="api_token" type="password" placeholder="Required only if DEPLOY_API_TOKEN is set" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+            <div class="credential-grid">
+                <div class="field-group">
+                    <label for="aws_key">AWS Access Key</label>
+                    <input id="aws_key" placeholder="AKIA..." autocomplete="off" spellcheck="false">
+                </div>
+                <div class="field-group">
+                    <label for="aws_secret">AWS Secret Key</label>
+                    <input id="aws_secret" type="password" placeholder="••••••••••••••••" autocomplete="off" spellcheck="false">
+                </div>
+            </div>
+        </section>
+
         <p id="action_status" class="status-pill subtle">Ready</p>
         <section id="apps" class="apps-grid"></section>
     </main>
 
     <script>
+    function safeHttpUrl(urlText) {
+        try {
+            const parsed = new URL(urlText);
+            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+                return null;
+            }
+            return parsed.toString();
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function createChip(text, isDeleted) {
+        const chip = document.createElement("span");
+        chip.className = `chip small ${isDeleted ? "muted" : "accent"}`;
+        chip.textContent = text;
+        return chip;
+    }
+
+    function createCard(app) {
+        const card = document.createElement("article");
+        card.className = "panel app-card";
+
+        const topLine = document.createElement("div");
+        topLine.className = "card-topline";
+
+        const status = String(app.status || "UNKNOWN");
+        const instanceId = String(app.instance_id || "");
+        const isDeleted = status.toUpperCase() === "DELETED";
+        const canTerminate = instanceId.startsWith("i-") && !isDeleted;
+
+        topLine.appendChild(createChip(status, isDeleted));
+
+        const appId = document.createElement("span");
+        appId.className = "app-id";
+        appId.textContent = String(app.id || "");
+        topLine.appendChild(appId);
+
+        const repoBlock = document.createElement("div");
+        repoBlock.className = "repo-block";
+        const repoLabel = document.createElement("p");
+        repoLabel.className = "label";
+        repoLabel.textContent = "Repository";
+        const repoValue = document.createElement("p");
+        repoValue.className = "repo";
+        repoValue.textContent = String(app.repo || "");
+        repoBlock.appendChild(repoLabel);
+        repoBlock.appendChild(repoValue);
+
+        const linkStack = document.createElement("div");
+        linkStack.className = "link-stack";
+        const linkLabel = document.createElement("p");
+        linkLabel.className = "label";
+        linkLabel.textContent = "Live URL";
+        const appLink = document.createElement("a");
+        appLink.className = "app-link";
+        const safeUrl = safeHttpUrl(String(app.url || ""));
+        if (safeUrl) {
+            appLink.href = safeUrl;
+            appLink.target = "_blank";
+            appLink.rel = "noopener noreferrer";
+            appLink.textContent = safeUrl;
+        } else {
+            appLink.removeAttribute("href");
+            appLink.textContent = "Invalid URL";
+        }
+        linkStack.appendChild(linkLabel);
+        linkStack.appendChild(appLink);
+
+        const cardActions = document.createElement("div");
+        cardActions.className = "card-actions";
+        const delBtn = document.createElement("button");
+        delBtn.className = "danger";
+        delBtn.textContent = canTerminate ? "Terminate Instance" : "Already Terminated";
+        delBtn.disabled = !canTerminate;
+        delBtn.addEventListener("click", () => del(instanceId));
+        cardActions.appendChild(delBtn);
+
+        card.appendChild(topLine);
+        card.appendChild(repoBlock);
+        card.appendChild(linkStack);
+        card.appendChild(cardActions);
+        return card;
+    }
+
     async function load() {
         let res = await fetch("/apps");
         let data = await res.json();
         const actionStatus = document.getElementById("action_status");
+        const appsContainer = document.getElementById("apps");
 
         actionStatus.innerText = "Updated " + new Date().toLocaleTimeString();
-
-        let html = "";
+        appsContainer.innerHTML = "";
 
         if (!data.apps || data.apps.length === 0) {
-            html = '<article class="panel app-card empty"><strong>No active deployments found.</strong><p>Start a new deploy from the home page.</p></article>';
-        } else {
-            data.apps.forEach(app => {
-                const instanceId = app[4];
-                const isDeleted = String(app[3] || "").toUpperCase() === "DELETED";
-                const canTerminate = instanceId && String(instanceId).startsWith("i-") && !isDeleted;
-                html += `
-                <article class="panel app-card">
-                    <div class="card-topline">
-                        <span class="chip small ${isDeleted ? 'muted' : 'accent'}">${app[3]}</span>
-                        <span class="app-id">${app[0]}</span>
-                    </div>
-                    <div class="repo-block">
-                        <p class="label">Repository</p>
-                        <p class="repo">${app[1]}</p>
-                    </div>
-                    <div class="link-stack">
-                        <p class="label">Live URL</p>
-                        <a class="app-link" href="${app[2]}" target="_blank" rel="noopener noreferrer">${app[2]}</a>
-                    </div>
-                    <div class="card-actions">
-                        <button class="danger" onclick="del('${instanceId || ''}')" ${canTerminate ? '' : 'disabled'}>
-                            ${canTerminate ? 'Terminate Instance' : 'Already Terminated'}
-                        </button>
-                    </div>
-                </article>
-                `;
-            });
+            const emptyCard = document.createElement("article");
+            emptyCard.className = "panel app-card empty";
+            emptyCard.innerHTML = "<strong>No active deployments found.</strong><p>Start a new deploy from the home page.</p>";
+            appsContainer.appendChild(emptyCard);
+            return;
         }
 
-        document.getElementById("apps").innerHTML = html;
+        data.apps.forEach(app => {
+            appsContainer.appendChild(createCard(app));
+        });
     }
 
     async function del(id) {
@@ -80,11 +169,12 @@
             return;
         }
 
-        const awsKey = localStorage.getItem("aws_key") || "";
-        const awsSecret = localStorage.getItem("aws_secret") || "";
+        const awsKey = document.getElementById("aws_key").value.trim();
+        const awsSecret = document.getElementById("aws_secret").value.trim();
+        const apiToken = document.getElementById("api_token").value.trim();
 
         if (!awsKey || !awsSecret) {
-            statusEl.innerText = "AWS credentials not found. Please deploy once from home page in this browser, then retry terminate.";
+            statusEl.innerText = "Enter AWS credentials in the dashboard and retry.";
             return;
         }
 
@@ -93,7 +183,10 @@
         try {
             const res = await fetch("/delete/" + id, {
                 method: "DELETE",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(apiToken ? { "x-api-token": apiToken } : {})
+                },
                 body: JSON.stringify({ aws_key: awsKey, aws_secret: awsSecret })
             });
             const data = await res.json();
