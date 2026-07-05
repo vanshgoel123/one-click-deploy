@@ -1,6 +1,16 @@
 import boto3
-from config import *
 import os
+
+from config import (
+    AMI_ID,
+    APP_ALLOWED_CIDR,
+    AWS_ACCESS_KEY,
+    AWS_SECRET_KEY,
+    INSTANCE_TYPE,
+    REGION,
+    ROOT_VOLUME_SIZE_GB,
+    SSH_ALLOWED_CIDR,
+)
 
 def get_ec2_clients(aws_key=None, aws_secret=None):
     key = aws_key or AWS_ACCESS_KEY
@@ -26,7 +36,7 @@ def get_ec2_clients(aws_key=None, aws_secret=None):
 # 🔹 Create Key Pair
 def create_key_pair(ec2_client, name):
     key_pair = ec2_client.create_key_pair(KeyName=name)
-    key_path = f"{name}.pem"
+    key_path = os.path.join(os.path.dirname(__file__), f"{name}.pem")
 
     with open(key_path, "w") as f:
         f.write(key_pair["KeyMaterial"])
@@ -50,13 +60,13 @@ def create_security_group(ec2_client, name, backend_port=None):
             "IpProtocol": "tcp",
             "FromPort": 22,
             "ToPort": 22,
-            "IpRanges": [{"CidrIp": "0.0.0.0/0"}],
+            "IpRanges": [{"CidrIp": SSH_ALLOWED_CIDR}],
         },
         {
             "IpProtocol": "tcp",
             "FromPort": 80,
             "ToPort": 80,
-            "IpRanges": [{"CidrIp": "0.0.0.0/0"}],
+            "IpRanges": [{"CidrIp": APP_ALLOWED_CIDR}],
         },
     ]
 
@@ -66,7 +76,7 @@ def create_security_group(ec2_client, name, backend_port=None):
                 "IpProtocol": "tcp",
                 "FromPort": backend_port,
                 "ToPort": backend_port,
-                "IpRanges": [{"CidrIp": "0.0.0.0/0"}],
+                "IpRanges": [{"CidrIp": APP_ALLOWED_CIDR}],
             }
         )
 
@@ -98,6 +108,12 @@ def create_ec2(app_id, aws_key=None, aws_secret=None, backend_port=None):
                     "VolumeType": "gp3",
                     "DeleteOnTermination": True,
                 },
+            }
+        ],
+        TagSpecifications=[
+            {
+                "ResourceType": "instance",
+                "Tags": [{"Key": "Name", "Value": f"app-{app_id}"}],
             }
         ],
         
